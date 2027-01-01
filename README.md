@@ -2,7 +2,6 @@
 
 Analysis of two years of transactions for **Company X**, an online gift-ware retailer, to find ways to grow sales and retain customers.
 
-**Tools:** PostgreSQL (CTEs, window functions, self joins)
 
 ## 1. Objective
 
@@ -427,44 +426,56 @@ Earlier run, top 10 months by share:
 > ⚠️ Repeat share naturally rises as the data gets longer, because more customers have a purchase history.
 
 ## 6. Key insights
-
+ 
 1. Sales are seasonal, with a strong build-up from September to November.
 2. Three categories bring more than half of revenue.
 3. Product revenue was almost flat year on year (+2.4%), with large differences between categories.
 4. No small group of products carries the business.
 5. Identified revenue depends heavily on repeat customers.
-
+ 
 ## 7. Recommendations for Company X
-
-| # | Recommendation | Evidence | How to measure |
-|---|---|---|---|
-| 1 | Plan stock and campaigns by August for the September to November peak | About 40% of Jan to Nov revenue | Stock-outs and revenue vs last year |
-| 2 | Protect availability in Home Decor, Kitchen & Dining and Bags & Travel | 56% of revenue (Q3) | In-stock rate of their top sellers |
-| 3 | Start a retention programme for repeat buyers, with separate offers for wholesalers | Over 91% repeat revenue (Q10) | Repeat purchase rate, gap between orders |
-| 4 | Find out why Candles, Toys and Garden declined before changing their budgets | -13.5%, -12.3%, -29.1% (Q6) | Product-level change, price and availability |
-| 5 | Test "bought together" suggestions, starting with Bags and Boxes | 11,694 shared orders (Q9) | A/B test on basket size and order value |
-| 6 | Add a review step for unusually large orders | Bulk orders distort product and month results | Cancelled value as a share of sales |
-
+ 
+### 1. Prepare early for the September to November peak
+**Why:** these three months bring about 40% of January to November revenue.
+ 
+- Finalise stock for top sellers by August.
+- Launch seasonal campaigns in early September.
+- **Track:** revenue against last year, and stock-outs.
+ 
+### 2. Keep repeat customers buying
+**Why:** repeat customers brought over 91% of identified revenue in at least 9 months of 2011.
+ 
+- Send reminders when a customer is overdue for their next order.
+- Offer volume benefits to wholesale buyers.
+- **Track:** repeat purchase rate and the gap between orders.
+ 
+### 3. Test cross-selling with an A/B experiment
+**Why:** Bags & Purses and Boxes, Baskets & Organisers appear together in 11,694 orders, more than any other pair.
+ 
+A high count does not prove a suggestion will raise sales, so test it first:
+ 
+- **Check the link:** calculate lift for the pair. Above 1 means they are bought together more than chance would suggest.
+- **Hypothesis:** suggesting storage boxes to bag buyers increases average order value.
+- **Groups:** split customers randomly. A sees the current site, B also sees the box suggestion.
+- **Measure:** average order value, and the share of bag orders that include boxes.
+- **Safeguards:** conversion rate and cancellations should not get worse.
+- **Decide:** roll out only if the gain is statistically significant and worth the effort.
+ 
+*This is a proposed experiment; it cannot be run on historical data.*
+ 
+### 4. Investigate the declining categories
+**Why:** Garden & Outdoor (-29.1%), Candles & Lighting (-13.5%) and Toys & Games (-12.3%) fell year on year.
+ 
+- Find the products behind each fall.
+- Check price changes, availability and number of buyers.
+- **Track:** category revenue each quarter against last year.
+ 
 ## 8. Limitations and next steps
 
-- Categories are rule-based and only sample-checked.
-- Large cancelled orders are still in the totals.
-- Exact duplicate rows were not removed.
+- Exact duplicate rows were kept: the data has no line item ID, so a repeated entry on the same invoice may be either a genuine second line or a recording error.
+- Large cancelled orders are still in the totals as we removed the invoice containing "C%" from the combined data set of 2009-2011.
+-  Exact duplicate rows were kept: the data has no line item ID, so a repeated entry on the same invoice may be either a genuine second line or a recording error.
 - Cost data is not available, so this is revenue, not profit.
 - Country-level differences were not analysed.
-- **Next:** remove reversed orders, then cohort retention, RFM segmentation and pair conversion rates.
+  
 
-## 9. How to reproduce
-
-1. Download the dataset and load the two sheets as `retail_year_2009_2010` and `retail_year_2010_2011`.
-2. Run `sql/00_setup.sql`, importing the mapping CSV after creating `category_map`.
-3. Run `sql/01_data_checks.sql`, then `sql/02_analysis.sql`.
-
-```
-├── README.md
-├── data/retail_category_mapping.csv
-├── images/
-└── sql/
-```
-
-*AI was used to help draft queries and build the category mapping.*
