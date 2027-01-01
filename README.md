@@ -78,10 +78,12 @@ ORDER BY month;
 ```
 </details>
 
-📸 *Screenshot to add: `images/q01_monthly_trend.png`*
-<!-- ![Q1. Monthly revenue and month-on-month growth](images/q01_monthly_trend.png) -->
+#### Output
+<img width="1286" height="1136" alt="image" src="https://github.com/user-attachments/assets/0b20335e-4421-49a5-8484-df3b08327aa1" />
 
-Shows the actual month-by-month movement across all 25 months (the last one is partial).
+
+
+Shows the actual month-by-month movement across all 25 months.
 
 #### Seasonality by calendar month
 
@@ -108,7 +110,9 @@ ORDER BY month_num;
 ```
 </details>
 
-![Calendar month seasonality](images/q01_seasonality.png)
+#### Output
+<img width="1196" height="592" alt="image" src="https://github.com/user-attachments/assets/bed50005-cfe7-4262-b36a-741649a7a454" />
+
 
 **Finding:** January to November each combine 2010 and 2011. Within those months, **September to November bring about 40% of revenue**, and November (£2.89M) is about 2.2 times the January to August average.
 
@@ -139,8 +143,9 @@ ORDER BY month;
 ```
 </details>
 
-📸 *Screenshot to add: `images/q02_rolling_avg.png`*
-<!-- ![Q2. 3-month rolling average revenue](images/q02_rolling_avg.png) -->
+#### Output
+<img width="1006" height="678" alt="image" src="https://github.com/user-attachments/assets/f777eb1a-eab1-4b6e-aabc-cdcc3b597834" />
+
 
 Smooths monthly spikes to show the underlying direction. The first two months average fewer than 3 months.
 
@@ -168,7 +173,8 @@ ORDER BY category;
 ```
 </details>
 
-![Q3. Category share of total revenue](images/q03_category_share.png)
+#### Output
+<img width="1466" height="682" alt="image" src="https://github.com/user-attachments/assets/4f73e8ba-ad60-475b-af60-64d43938a8c5" />
 
 **Finding:** Home Decor (25.4%), Kitchen & Dining (17.3%) and Bags & Travel (13.5%) make up **56% of revenue**. Garden & Outdoor (1.2%) and Fashion & Accessories (2.0%) are the smallest product categories.
 
@@ -197,7 +203,10 @@ ORDER BY category, rnk;
 ```
 </details>
 
-![Q4. Top 2 subcategories in each category](images/q04_top_subcategories.png)
+#### Output
+<img width="1364" height="1166" alt="image" src="https://github.com/user-attachments/assets/07c14fd2-59d5-4be3-b100-f046a8b178e6" />
+
+
 
 **Finding:** Some categories rest on one subcategory. Bags & Purses is about 84% of Bags & Travel, and Hot Water Bottles about 82% of Fragrance & Bath.
 
@@ -229,7 +238,10 @@ ORDER BY category;
 ```
 </details>
 
-![Q5. Peak month for each category in 2011](images/q05_peak_month.png)
+#### Output
+<img width="1114" height="732" alt="image" src="https://github.com/user-attachments/assets/241c8467-b90a-4352-92c8-5bb33ba6fd8a" />
+
+
 
 **Finding:** November is the peak for 7 of the 11 product categories.
 
@@ -262,15 +274,17 @@ ORDER BY growth_pct DESC NULLS LAST;
 ```
 </details>
 
-![Q6. Year-on-year change by category](images/q06_category_growth.png)
+#### Output
+<img width="1346" height="524" alt="image" src="https://github.com/user-attachments/assets/9eb7c6b0-0d1e-419b-be21-4e8f1b8c1b32" />
+
+
 
 **Finding** (Dec 2009 to Nov 2010 vs Dec 2010 to Nov 2011): total product revenue grew only about **2.4%**. Storage & Organisation (+36.8%), Bags & Travel (+12.0%) and Party & Seasonal (+10.7%) grew most. Garden & Outdoor (-29.1%), Candles & Lighting (-13.5%) and Toys & Games (-12.3%) declined.
 
 > ⚠️ Part of the Storage & Organisation growth is likely the bulk jar order.
 
-### Q7. Weakest month for each category (Jan to Nov 2011)
+### Q7. What is peak month for each category (Jan to Nov 2011) ?
 
-**SQL concepts:** `DENSE_RANK` ascending
 
 <details>
 <summary>View query</summary>
@@ -287,7 +301,7 @@ WITH category_month_agg AS (
 ),
 ranked_data AS (
   SELECT category, month, total_revenue,
-         DENSE_RANK() OVER (PARTITION BY category ORDER BY total_revenue ASC) AS rnk
+         DENSE_RANK() OVER (PARTITION BY category ORDER BY total_revenue DESC) AS rnk
   FROM category_month_agg
 )
 SELECT category, month, total_revenue
@@ -297,10 +311,11 @@ ORDER BY category;
 ```
 </details>
 
-📸 *Screenshot to add: `images/q07_weakest_month.png`*
-<!-- ![Q7. Weakest month for each category (Jan to Nov 2011)](images/q07_weakest_month.png) -->
+#### Output
+<img width="954" height="604" alt="image" src="https://github.com/user-attachments/assets/d3cdb289-4aa5-4e4a-a57d-5fb6b72f12be" />
 
-Shows when each category needs demand support. December 2011 is left out because it is partial.
+
+
 
 ### Q8. Products making up the first 80% of revenue
 
@@ -332,7 +347,11 @@ ORDER BY running.revenue DESC, stock_code;
 ```
 </details>
 
-![Q8. Products making up the first 80% of revenue](images/q08_80pct_products.png)
+#### Output
+(Not the whole screenshot is attached below as rows are a lot here)
+<img width="1596" height="938" alt="image" src="https://github.com/user-attachments/assets/4125e149-f1a5-4997-90d6-5bafcfe8c045" />
+
+
 
 **Finding:** Revenue is spread over a long tail. The top 10 products give only **8%** and the top 21 about **12%**. The top product is *REGENCY CAKESTAND 3 TIER* (£331K, 1.7%).
 
@@ -367,7 +386,10 @@ LIMIT 10;
 ```
 </details>
 
-![Q9. Subcategory pairs bought together](images/q09_subcategory_pairs.png)
+#### Output
+<img width="1072" height="494" alt="image" src="https://github.com/user-attachments/assets/377b1bf3-0f2c-46ec-ac8a-12bfdb457931" />
+
+
 
 **Finding:** Bags & Purses with Boxes, Baskets & Organisers is the most frequent pair (11,694 orders). Bags, Boxes, Vases & Ornaments and Party Supplies appear repeatedly.
 
@@ -412,8 +434,9 @@ ORDER BY month, customer_type;
 ```
 </details>
 
-📸 *Screenshot to add: `images/q10_new_vs_repeat.png`*
-<!-- ![Q10. Revenue from new vs repeat customers](images/q10_new_vs_repeat.png) -->
+#### Output
+<img width="924" height="568" alt="image" src="https://github.com/user-attachments/assets/81a8c7fd-b11a-408a-8ddc-35a1c57fe0b3" />
+
 
 **Finding:** In at least 9 months of 2011, repeat customers brought **over 91%** of revenue from identified customers.
 
