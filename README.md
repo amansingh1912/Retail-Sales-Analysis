@@ -438,16 +438,13 @@ ORDER BY month, customer_type;
 
 *"New" means the customer's first purchase month in this data.*
 
-Earlier run, top 10 months by share:
-
-![Top months by share](images/q10_new_repeat_top10.png)
 
 > ⚠️ Repeat share naturally rises as the data gets longer, because more customers have a purchase history.
 
 ## 6. Key insights
  
 1. Sales are seasonal, with a strong build-up from September to November.
-2. Three categories bring more than half of revenue.
+2. Category concentration: Home Decor (25.4%), Kitchen & Dining (17.3%) and Bags & Travel (13.5%) bring 56% of total revenue.
 3. Product revenue was almost flat year on year (+2.4%), with large differences between categories.
 4. No small group of products carries the business.
 5. Identified revenue depends heavily on repeat customers.
