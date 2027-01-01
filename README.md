@@ -38,17 +38,17 @@ The raw data has no product categories. I built a mapping of 5,360 descriptions 
 
 | Anomaly | Effect if ignored | Handling |
 |---|---|---|
-| The two sheets overlap in early December 2010 | Revenue counted twice | Took 2009-10 rows only before the 2010-11 start date |
-| Cancellation invoices (`C...`) | Returns mixed with sales | Removed |
+| Two sheets overlap in early December 2010 | Revenue counted twice | Kept 2009-10 rows only before the 2010-11 start date |
+| Cancellation invoices (`C...`) | Cancellations mixed with sales | Removed these rows |
 | Zero or negative quantity or price | Distorted totals | Removed |
-| Non-product codes (postage, fees, adjustments) | Inflated product revenue | Removed by the stock code filter |
-| Missing `Customer ID` | Customer behaviour can't be tracked | Kept for sales totals, excluded from customer analysis |
-| No category field | No category-level analysis | Created a mapping |
-| Data ends on 9 December 2011 | December 2011 looks weak | Excluded from year-on-year comparison |
-| Data starts in December 2009 | Every customer looks "new" that month | Month ignored in new vs repeat reading |
-| Very large one-off orders | Can inflate a product, category or month | Flagged below, not yet removed |
+| Non-product codes (postage, fees) | Inflated product revenue | Kept only stock codes starting with 5 digits; a few non-product rows remain (£1,415) |
+| Missing `Customer ID` | Customers can't be tracked | Kept in sales totals, excluded from customer analysis |
+| No category field | No category-level analysis | Mapped descriptions to categories |
+| Data ends on 9 December 2011 | December 2011 is incomplete | Excluded from the year-on-year comparison; read with care elsewhere |
+| Data starts in December 2009 | All customers appear "new" that month | No conclusion drawn from that month |
+| Very large one-off orders | Can inflate a product, category or month | Noted below, not removed |
 
-**The large orders matter.** *PAPER CRAFT , LITTLE BIRDIE* (£168,470) and *MEDIUM CERAMIC TOP STORAGE JAR* (£81,701 in total) rank among the top products. Much of this appears to come from single bulk orders that were later cancelled. Removing cancellation rows does not remove the original order. See the check in [`sql/01_data_checks.sql`](sql/01_data_checks.sql).
+**Large orders:** *PAPER CRAFT , LITTLE BIRDIE* (£168,470) and *MEDIUM CERAMIC TOP STORAGE JAR* (£81,701) rank among the top products. They may include bulk orders that were later cancelled, which still needs to be verified.
 
 ## 5. Analysis
 
@@ -80,8 +80,6 @@ ORDER BY month;
 
 #### Output
 <img width="1286" height="1136" alt="image" src="https://github.com/user-attachments/assets/0b20335e-4421-49a5-8484-df3b08327aa1" />
-
-
 
 Shows the actual month-by-month movement across all 25 months.
 
@@ -283,7 +281,7 @@ ORDER BY growth_pct DESC NULLS LAST;
 
 > ⚠️ Part of the Storage & Organisation growth is likely the bulk jar order.
 
-### Q7. What is peak month for each category (Jan to Nov 2011) ?
+### Q7. What is the weakest month for each category (Jan to Nov 2011) ?
 
 
 <details>
@@ -301,7 +299,7 @@ WITH category_month_agg AS (
 ),
 ranked_data AS (
   SELECT category, month, total_revenue,
-         DENSE_RANK() OVER (PARTITION BY category ORDER BY total_revenue DESC) AS rnk
+         DENSE_RANK() OVER (PARTITION BY category ORDER BY total_revenue asc) AS rnk
   FROM category_month_agg
 )
 SELECT category, month, total_revenue
@@ -312,9 +310,7 @@ ORDER BY category;
 </details>
 
 #### Output
-<img width="954" height="604" alt="image" src="https://github.com/user-attachments/assets/d3cdb289-4aa5-4e4a-a57d-5fb6b72f12be" />
-
-
+<img width="874" height="518" alt="image" src="https://github.com/user-attachments/assets/0bba618e-4b41-4f3f-9776-ffc96913fcad" />
 
 
 ### Q8. Products making up the first 80% of revenue
@@ -492,13 +488,14 @@ A high count does not prove a suggestion will raise sales, so test it first:
 - Find the products behind each fall.
 - Check price changes, availability and number of buyers.
 - **Track:** category revenue each quarter against last year.
- 
+
 ## 8. Limitations and next steps
 
-- Exact duplicate rows were kept: the data has no line item ID, so a repeated entry on the same invoice may be either a genuine second line or a recording error.
-- Large cancelled orders are still in the totals as we removed the invoice containing "C%" from the combined data set of 2009-2011.
--  Exact duplicate rows were kept: the data has no line item ID, so a repeated entry on the same invoice may be either a genuine second line or a recording error.
+- Categories are not part of the original data: they were assigned using AI-assisted keyword rules and checked only on samples.
+- Exact duplicate rows were kept: with no line item ID, a repeated entry may be a genuine second line or a recording error.
+- Cancellation invoices were removed, but the original orders they reversed may still be in the totals.
 - Cost data is not available, so this is revenue, not profit.
 - Country-level differences were not analysed.
+- **Next:** match cancellations to original orders, then add cohort retention and RFM analysis.
   
 
