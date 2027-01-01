@@ -32,7 +32,7 @@ The goal is to turn these answers into actions for the business.
 | Enrich | Added `category` and `subcategory` from product descriptions |
 | Final views | `sales` (clean) and `sales_enriched` (with categories) |
 
-The raw data has no product categories. I built a [mapping](data/retail_category_mapping.csv) of 5,360 descriptions into 12 categories and 48 subcategories using AI-assisted keyword rules, spot-checked on samples. Setup script: [`sql/00_setup.sql`](sql/00_setup.sql).
+The raw data has no product categories. I built a mapping of 5,360 descriptions into 12 categories and 48 subcategories using AI-assisted keyword rules, spot-checked on samples.
 
 ## 4. Data anomalies and how they were handled
 
